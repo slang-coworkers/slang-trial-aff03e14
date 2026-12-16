@@ -1,0 +1,31 @@
+result code = 0
+standard error = {
+}
+standard output = {
+{
+    "version": "1.1",
+    "parameters": [
+
+    ],
+    "globalScope": {
+        "kind": "none",
+        "parameters": [
+
+        ]
+    },
+    "entryPoints": [
+        {
+            "name": "amplMain",
+            "stage": "amplification",
+            "scope": {
+                "kind": "none",
+                "parameters": [
+
+                ]
+            },
+            "threadGroupSize": [4, 1, 3]
+        }
+    ],
+    "bindlessSpaceIndex": 0
+}
+}
