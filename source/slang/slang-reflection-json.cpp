@@ -1433,19 +1433,30 @@ static void emitReflectionEntryPointJSON(
         emitReflectionParamJSON(writer, resultVarLayout, reflectionTracker);
     }
 
-    if (entryPoint->getStage() == SLANG_STAGE_COMPUTE)
+    // A host needs the [numthreads] size to dispatch compute, mesh and
+    // amplification workgroups; Metal in particular never reports it back
+    // when the size came from the shader attribute.
+    switch (entryPoint->getStage())
     {
-        SlangUInt threadGroupSize[3];
-        entryPoint->getComputeThreadGroupSize(3, threadGroupSize);
-
-        writer << ",\n\"threadGroupSize\": [";
-        for (int ii = 0; ii < 3; ++ii)
+    case SLANG_STAGE_COMPUTE:
+    case SLANG_STAGE_MESH:
+    case SLANG_STAGE_AMPLIFICATION:
         {
-            if (ii != 0)
-                writer << ", ";
-            writer << threadGroupSize[ii];
+            SlangUInt threadGroupSize[3];
+            entryPoint->getComputeThreadGroupSize(3, threadGroupSize);
+
+            writer << ",\n\"threadGroupSize\": [";
+            for (int ii = 0; ii < 3; ++ii)
+            {
+                if (ii != 0)
+                    writer << ", ";
+                writer << threadGroupSize[ii];
+            }
+            writer << "]";
         }
-        writer << "]";
+        break;
+    default:
+        break;
     }
 
     // If code generation has been performed, print out the parameter usage by this entry point.
